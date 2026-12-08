@@ -13,7 +13,20 @@ Inspect and sign the CSR while the VM is disconnected.
 
 from pathlib import Path
 from .common import run_command, BASE_DIR
+import boto3
 
+
+S3_BUCKET = "crl-bucket-pki-lab"
+S3_KEY = "root-ca.crl"  # Use the exact key your CRL URL expects.
+
+
+def upload_crl_to_s3(crl_path: Path) -> None:
+    if not crl_path.is_file():
+        raise FileNotFoundError(f"CRL not found: {crl_path}")
+
+    s3 = boto3.client("s3")
+    s3.upload_file(str(crl_path), S3_BUCKET, S3_KEY)
+    print(f"Uploaded {crl_path} to s3://{S3_BUCKET}/{S3_KEY}")
 
 def download_csr(intermediate_ca_name, remote_host,
                  remote_csr_path="~/pki-2/aws_intermediate_ca/intermediateCA3/csr/intermediateCA3.csr", 
@@ -93,13 +106,15 @@ def main():
     # Transfer root.crt to nginx client on EC2
     remote_host = "3.128.35.251"
     remote_cert_path =f"~/pki-2/simple_REST_test/server6/rootCA.crt"
-    upload_certificate(intermediate_ca_name="",
-                           remote_host=remote_host, 
-                           remote_cert_path=remote_cert_path,
-                           remote_user=remote_user,
-                           ssh_key_path=ssh_key_path,
-                           root_cert=True
-                           )
+    # upload_certificate(intermediate_ca_name="",
+    #                        remote_host=remote_host, 
+    #                        remote_cert_path=remote_cert_path,
+    #                        remote_user=remote_user,
+    #                        ssh_key_path=ssh_key_path,
+    #                        root_cert=True
+    #                        )
+    crl_path = BASE_DIR / "crl" / "root-ca.crl"
+    upload_crl_to_s3(crl_path=crl_path)
 
 if __name__ == "__main__":
     main()

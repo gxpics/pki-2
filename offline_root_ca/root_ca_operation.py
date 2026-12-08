@@ -14,7 +14,7 @@ import os
 import subprocess
 from datetime import datetime, timezone
 
-# move csr from /mnt/fghs/transfer --> rootCA/csr
+# move csr from /mnt/fghs/transfer --> ~/pki-2/offline_root_ca/csr
 def import_csr(csr_name, source_dir="/mnt/hgfs/transfer", 
                dest_dir="/home/gxpics/pki-2/offline_root_ca/csr"):
     """
@@ -305,7 +305,7 @@ def main():
     # import_csr(csr_name="intermediateCA1.csr")
     
     #sign_intermediate("intermediateCA1")
-    #verify_intermediate("intermediateCA1.crt")
+    verify_intermediate("intermediateCA2.crt")
     
     # revoke_certificate("intermediateCA1")
     # archive_certificate("intermediateCA1")
